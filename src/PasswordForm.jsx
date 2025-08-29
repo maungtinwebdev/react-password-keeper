@@ -1,4 +1,6 @@
+
 import React, { useState, useEffect } from 'react';
+import { encryptPassword } from './encryption';
 
 function PasswordForm({ onSave, editingEntry, onCancel }) {
   const [site, setSite] = useState(editingEntry ? editingEntry.site : '');
@@ -16,7 +18,8 @@ function PasswordForm({ onSave, editingEntry, onCancel }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!site || !username || !password) return;
-    onSave({ site, username, password, id: editingEntry ? editingEntry.id : Date.now() });
+  const encryptedPassword = encryptPassword(password);
+    onSave({ site, username, password: encryptedPassword, id: editingEntry ? editingEntry.id : Date.now() });
     setSite('');
     setUsername('');
     setPassword('');

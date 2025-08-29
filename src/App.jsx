@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import PasswordForm from './PasswordForm';
 import PasswordList from './PasswordList';
+import { encryptPassword, decryptPassword } from './encryption';
 
 
 function App() {
@@ -19,11 +20,15 @@ function App() {
   }, [entries, PASSWORD_KEY]);
 
   const handleSave = (entry) => {
+    const encryptedEntry = {
+      ...entry,
+      password: encryptPassword(entry.password)
+    };
     if (editingEntry) {
-      setEntries(entries.map(e => (e.id === entry.id ? entry : e)));
+      setEntries(entries.map(e => (e.id === entry.id ? encryptedEntry : e)));
       setEditingEntry(null);
     } else {
-      setEntries([...entries, entry]);
+      setEntries([...entries, encryptedEntry]);
     }
   };
 
@@ -43,8 +48,18 @@ function App() {
   return (
     <div className="container">
       <h1>Password Keeper</h1>
-  <PasswordForm onSave={handleSave} editingEntry={editingEntry} onCancel={handleCancel} />
-  <PasswordList entries={entries} onEdit={handleEdit} onDelete={handleDelete} />
+      <PasswordForm onSave={handleSave} editingEntry={editingEntry && {
+        ...editingEntry,
+        password: decryptPassword(editingEntry.password)
+      }} onCancel={handleCancel} />
+      <PasswordList
+        entries={entries.map(e => ({
+          ...e,
+          password: decryptPassword(e.password)
+        }))}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
       <p className="note">Passwords are stored in your browser and are not encrypted. Do not use real passwords.</p>
     </div>
   );
